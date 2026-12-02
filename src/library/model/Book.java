@@ -19,7 +19,6 @@ public class Book {
         this.available = available;
     }
 
-    // constructor for a new book that is not in the database yet
     public Book(String title, String author, int year) {
         this(0, title, author, year, true);
     }
