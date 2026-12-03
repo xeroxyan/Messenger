@@ -1,43 +1,18 @@
 package library.model;
 
-/**
- * A book in the library catalog.
- */
-public class Book {
 
-    private int id;
-    private String title;
-    private String author;
-    private int year;
-    private boolean available;
+// A regular book. Can be borrowed for two weeks.
+
+public class Book extends LibraryItem {
+
+    public static final String TYPE = "BOOK";
 
     public Book(int id, String title, String author, int year, boolean available) {
-        this.id = id;
-        this.title = title;
-        this.author = author;
-        this.year = year;
-        this.available = available;
+        super(id, title, author, year, available);
     }
 
-    public Book(String title, String author, int year) {
-        this(0, title, author, year, true);
-    }
-
-    public int getId() { return id; }
-
-    public String getTitle() { return title; }
-    public void setTitle(String title) { this.title = title; }
-
-    public String getAuthor() { return author; }
-    public void setAuthor(String author) { this.author = author; }
-
-    public int getYear() { return year; }
-    public void setYear(int year) { this.year = year; }
-
-    public boolean isAvailable() { return available; }
-    public void setAvailable(boolean available) { this.available = available; }
-
-    @Override
-    public String toString() { return title + " by " + author + " (" + year + ")"; }
+    @Override public int getLoanDays() { return 14; }
+    @Override public int getFinePerDay() { return 1000; }
+    @Override public String getType() { return TYPE; }
 
 }

@@ -20,6 +20,7 @@ Written in Java with a JavaFX interface and a MySQL database accessed through JD
 ```sql
 CREATE TABLE books (
     book_id   INT PRIMARY KEY AUTO_INCREMENT,
+    type      VARCHAR(10)  NOT NULL DEFAULT 'BOOK',
     title     VARCHAR(100) NOT NULL,
     author    VARCHAR(60)  NOT NULL,
     year      INT,
@@ -44,7 +45,7 @@ CREATE TABLE loans (
 );
 ```
 
-4. Open `src/library/db/DatabaseManager.java` and set `USER` (root) and `PASSWORD` (abcd1234)
+4. Open `src/library/db/DatabaseManager.java` and set `USER` and `PASSWORD`
    to your MySQL login.
 
 ## Run
@@ -64,8 +65,9 @@ java -cp "bin;lib/*" --module-path lib/javafx-sdk/lib --add-modules javafx.contr
 src/library/
     LibraryApp.java      main window
     db/                  database connection
-    model/               Book, Member, Loan
-    dao/                 SQL queries (CRUD) for each table
+    model/               LibraryItem, Book, Magazine, ItemFactory, Member, Loan
+    dao/                 Dao interface and SQL queries (CRUD) for each table
+    exception/           custom exceptions
     ui/                  JavaFX panes and dialogs
 lib/                     MySQL connector and JavaFX SDK
 .vscode/                 VS Code run settings
