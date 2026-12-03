@@ -1,7 +1,8 @@
 package library.dao;
 
 import library.db.DatabaseManager;
-import library.model.Book;
+import library.model.ItemFactory;
+import library.model.LibraryItem;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -9,55 +10,64 @@ import java.util.List;
 
 /**
  * CRUD operations for the books table.
+ * The table stores both books and magazines, the "type" column tells them apart.
  */
-public class BookDao {
-public List<Book> selectAll() throws SQLException {
-        String sql = "SELECT book_id, title, author, year, available FROM books ORDER BY book_id";
-        List<Book> books = new ArrayList<>();
+public class BookDao implements Dao<LibraryItem> {
+
+    @Override
+    public List<LibraryItem> selectAll() throws SQLException {
+        String sql = "SELECT book_id, type, title, author, year, available FROM books ORDER BY book_id";
+        List<LibraryItem> items = new ArrayList<>();
 
         try (Connection con = DatabaseManager.getConnection();
              Statement st = con.createStatement();
              ResultSet rs = st.executeQuery(sql)) {
 
             while (rs.next()) {
-                int id = rs.getInt("book_id");
-                String title = rs.getString("title");
-                String author = rs.getString("author");
-                int year = rs.getInt("year");
+                int id            = rs.getInt("book_id");
+                String type       = rs.getString("type");
+                String title      = rs.getString("title");
+                String author     = rs.getString("author");
+                int year          = rs.getInt("year");
                 boolean available = rs.getBoolean("available");
 
-                books.add(new Book(id, title, author, year, available));
+                items.add(ItemFactory.create(type, id, title, author, year, available));
             }
         }
-        return books;
+        return items;
     }
 
-    public int insertBook(Book book) throws SQLException {
-        String sql = "INSERT INTO books (title, author, year) VALUES (?, ?, ?)";
+    @Override
+    public int insert(LibraryItem item) throws SQLException {
+        String sql = "INSERT INTO books (type, title, author, year) VALUES (?, ?, ?, ?)";
 
         try (Connection con = DatabaseManager.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, book.getTitle());
-            ps.setString(2, book.getAuthor());
-            ps.setInt(3, book.getYear());
+            ps.setString(1, item.getType());
+            ps.setString(2, item.getTitle());
+            ps.setString(3, item.getAuthor());
+            ps.setInt(4, item.getYear());
             return ps.executeUpdate();
         }
     }
 
-    public int updateBook(Book book) throws SQLException {
-        String sql = "UPDATE books SET title = ?, author = ?, year = ? WHERE book_id = ?";
+    @Override
+    public int update(LibraryItem item) throws SQLException {
+        String sql = "UPDATE books SET title = ?, author = ?, year = ?, available = ? WHERE book_id = ?";
 
         try (Connection con = DatabaseManager.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, book.getTitle());
-            ps.setString(2, book.getAuthor());
-            ps.setInt(3, book.getYear());
-            ps.setInt(4, book.getId());
+            ps.setString(1, item.getTitle());
+            ps.setString(2, item.getAuthor());
+            ps.setInt(3, item.getYear());
+            ps.setBoolean(4, item.isAvailable());
+            ps.setInt(5, item.getId());
             return ps.executeUpdate();
         }
     }
 
-    public int deleteBook(int id) throws SQLException {
+    @Override
+    public int delete(int id) throws SQLException {
         String sql = "DELETE FROM books WHERE book_id = ?";
 
         try (Connection con = DatabaseManager.getConnection();
@@ -67,7 +77,8 @@ public List<Book> selectAll() throws SQLException {
         }
     }
 
-    public boolean bookExists(int id) throws SQLException {
+    @Override
+    public boolean exists(int id) throws SQLException {
         String sql = "SELECT 1 FROM books WHERE book_id = ?";
 
         try (Connection con = DatabaseManager.getConnection();

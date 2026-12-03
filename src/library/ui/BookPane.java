@@ -1,5 +1,4 @@
 package library.ui;
-
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
@@ -9,21 +8,26 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import library.dao.BookDao;
+import library.exception.ValidationException;
 import library.model.Book;
-
+import library.model.ItemFactory;
+import library.model.LibraryItem;
+import library.model.Magazine;
 import java.sql.SQLException;
 import java.time.Year;
 
-// Books tab: table of all books and a form to add or delete a book.
-
+/**
+ * Books tab: table of all books and magazines and a form to add or delete them.
+ */
 public class BookPane extends BorderPane {
 
     private final BookDao bookDao = new BookDao();
-    private final TableView<Book> table = new TableView<>();
+    private final TableView<LibraryItem> table = new TableView<>();
 
     private final TextField titleField  = new TextField();
     private final TextField authorField = new TextField();
     private final TextField yearField   = new TextField();
+    private final ChoiceBox<String> typeBox = new ChoiceBox<>();
 
     public BookPane() {
         setPadding(new Insets(10));
@@ -31,39 +35,52 @@ public class BookPane extends BorderPane {
         setBottom(createForm());
         loadBooks();
     }
-private TableView<Book> createTable() {
-        TableColumn<Book, Integer> idCol = new TableColumn<>("ID");
+
+    private TableView<LibraryItem> createTable() {
+        TableColumn<LibraryItem, Integer> idCol = new TableColumn<>("ID");
         idCol.setCellValueFactory(new PropertyValueFactory<>("id"));
 
-        TableColumn<Book, String> titleCol = new TableColumn<>("Title");
+        TableColumn<LibraryItem, String> typeCol = new TableColumn<>("Type");
+        typeCol.setCellValueFactory(new PropertyValueFactory<>("type"));
+
+        TableColumn<LibraryItem, String> titleCol = new TableColumn<>("Title");
         titleCol.setCellValueFactory(new PropertyValueFactory<>("title"));
         titleCol.setPrefWidth(220);
 
-        TableColumn<Book, String> authorCol = new TableColumn<>("Author");
+        TableColumn<LibraryItem, String> authorCol = new TableColumn<>("Author");
         authorCol.setCellValueFactory(new PropertyValueFactory<>("author"));
         authorCol.setPrefWidth(160);
 
-        TableColumn<Book, Integer> yearCol = new TableColumn<>("Year");
+        TableColumn<LibraryItem, Integer> yearCol = new TableColumn<>("Year");
         yearCol.setCellValueFactory(new PropertyValueFactory<>("year"));
 
-        TableColumn<Book, Boolean> availableCol = new TableColumn<>("Available");
+        TableColumn<LibraryItem, Boolean> availableCol = new TableColumn<>("Available");
         availableCol.setCellValueFactory(new PropertyValueFactory<>("available"));
 
+        TableColumn<LibraryItem, Integer> loanDaysCol = new TableColumn<>("Loan days");
+        loanDaysCol.setCellValueFactory(new PropertyValueFactory<>("loanDays"));
+
         table.getColumns().add(idCol);
+        table.getColumns().add(typeCol);
         table.getColumns().add(titleCol);
         table.getColumns().add(authorCol);
         table.getColumns().add(yearCol);
         table.getColumns().add(availableCol);
+        table.getColumns().add(loanDaysCol);
         table.setPlaceholder(new Label("No books found."));
         return table;
     }
 
     private VBox createForm() {
-        Label heading = new Label("Add New Book");
+        Label heading = new Label("Add New Item");
 
         Label titleLabel  = new Label("Title:");
         Label authorLabel = new Label("Author:");
         Label yearLabel   = new Label("Year:");
+        Label typeLabel   = new Label("Type:");
+
+        typeBox.getItems().addAll(Book.TYPE, Magazine.TYPE);
+        typeBox.setValue(Book.TYPE);
 
         titleField.setPromptText("Enter book title");
         authorField.setPromptText("Enter author name");
@@ -78,6 +95,8 @@ private TableView<Book> createTable() {
         fieldsGrid.add(authorField, 1, 1);
         fieldsGrid.add(yearLabel, 0, 2);
         fieldsGrid.add(yearField, 1, 2);
+        fieldsGrid.add(typeLabel, 0, 3);
+        fieldsGrid.add(typeBox, 1, 3);
 
         Button addButton = new Button("Add");
         Button clearButton = new Button("Clear");
@@ -107,45 +126,51 @@ private TableView<Book> createTable() {
     }
 
     private void addBook() {
-        String title = titleField.getText().trim();
-        String author = authorField.getText().trim();
+        try {
+            LibraryItem item = readItemFromForm();
+            int rows = bookDao.insert(item);
+            Alerts.showInfo(rows + " item added successfully.");
+            clearForm();
+            loadBooks();
+        } catch (ValidationException e) {
+            Alerts.showError(e.getMessage());
+        } catch (SQLException e) {
+            Alerts.showError("Error adding item: " + e.getMessage());
+        }
+    }
+
+    private LibraryItem readItemFromForm() throws ValidationException {
+        String title    = titleField.getText().trim();
+        String author   = authorField.getText().trim();
         String yearText = yearField.getText().trim();
+        String type     = typeBox.getValue();
 
         if (title.isEmpty() || author.isEmpty()) {
-            Alerts.showError("Title and author cannot be empty.");
-            return;
+            throw new ValidationException("Title and author cannot be empty.");
         }
         if (title.length() > 100 || author.length() > 60) {
-            Alerts.showError("Title max 100 characters, author max 60 characters.");
-            return;
+            throw new ValidationException("Title max 100 characters, author max 60 characters.");
         }
 
         int year;
         try {
             year = Integer.parseInt(yearText);
         } catch (NumberFormatException e) {
-            Alerts.showError("Please enter a valid year.");
-            return;
-        }
-        if (year < 1000 || year > Year.now().getValue()) {
-            Alerts.showError("Year must be between 1000 and " + Year.now().getValue() + ".");
-            return;
+            throw new ValidationException("Please enter a valid year.");
         }
 
-        try {
-            int rows = bookDao.insertBook(new Book(title, author, year));
-            Alerts.showInfo(rows + " book added successfully.");
-            clearForm();
-            loadBooks();
-        } catch (SQLException e) {
-            Alerts.showError("Error adding book: " + e.getMessage());
+        int currentYear = Year.now().getValue();
+        if (year < 1000 || year > currentYear) {
+            throw new ValidationException("Year must be between 1000 and " + currentYear + ".");
         }
+
+        return ItemFactory.createNew(type, title, author, year);
     }
 
     private void deleteSelectedBook() {
-        Book selected = table.getSelectionModel().getSelectedItem();
+        LibraryItem selected = table.getSelectionModel().getSelectedItem();
         if (selected == null) {
-            Alerts.showError("Select a book in the table first.");
+            Alerts.showError("Select an item in the table first.");
             return;
         }
         if (!Alerts.confirm("Delete \"" + selected.getTitle() + "\"?")) {
@@ -153,15 +178,15 @@ private TableView<Book> createTable() {
         }
 
         try {
-            int rows = bookDao.deleteBook(selected.getId());
+            int rows = bookDao.delete(selected.getId());
             if (rows > 0) {
-                Alerts.showInfo("Book deleted successfully.");
+                Alerts.showInfo("Item deleted successfully.");
             } else {
-                Alerts.showError("No book found with ID " + selected.getId() + ".");
+                Alerts.showError("No item found with ID " + selected.getId() + ".");
             }
             loadBooks();
         } catch (SQLException e) {
-            Alerts.showError("Error deleting book: " + e.getMessage());
+            Alerts.showError("Error deleting item: " + e.getMessage());
         }
     }
 
@@ -169,5 +194,6 @@ private TableView<Book> createTable() {
         titleField.clear();
         authorField.clear();
         yearField.clear();
+        typeBox.setValue(Book.TYPE);
     }
 }

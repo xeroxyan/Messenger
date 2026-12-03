@@ -5,10 +5,11 @@ import javafx.scene.control.ButtonType;
 
 import java.util.Optional;
 
-// Small helper for showing message dialogs.
-
+/**
+ * Small helper for showing message dialogs.
+ */
 public class Alerts {
-    
+
     public static void showInfo(String message) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION, message);
         alert.setHeaderText(null);
@@ -26,5 +27,5 @@ public class Alerts {
         alert.setHeaderText(null);
         Optional<ButtonType> result = alert.showAndWait();
         return result.isPresent() && result.get() == ButtonType.OK;
-    } 
+    }
 }
