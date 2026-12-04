@@ -24,9 +24,9 @@ public class BookPane extends BorderPane {
     private final BookDao bookDao = new BookDao();
     private final TableView<LibraryItem> table = new TableView<>();
 
-    private final TextField titleField  = new TextField();
+    private final TextField titleField = new TextField();
     private final TextField authorField = new TextField();
-    private final TextField yearField   = new TextField();
+    private final TextField yearField = new TextField();
     private final ChoiceBox<String> typeBox = new ChoiceBox<>();
 
     public BookPane() {

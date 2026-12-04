@@ -6,21 +6,44 @@ import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.stage.Stage;
 import library.ui.BookPane;
+import library.ui.LoanPane;
+import library.ui.MemberPane;
 
-/**
- * Main window of the Library System.
- * Members and Loans tabs will be added later.
- */
+// Main window of the Library System with Books, Members and Loans tabs.
+
 public class LibraryApp extends Application {
 
     @Override
     public void start(Stage stage) {
-        Tab booksTab = new Tab("Books", new BookPane());
-        booksTab.setClosable(false);
+        BookPane bookPane = new BookPane();
+        MemberPane memberPane = new MemberPane();
+        LoanPane loanPane = new LoanPane();
 
-        TabPane tabs = new TabPane(booksTab);
+        Tab booksTab = new Tab("Books", bookPane);
+        Tab membersTab = new Tab("Members", memberPane);
+        Tab loansTab = new Tab("Loans", loanPane);
 
-        stage.setScene(new Scene(tabs, 800, 500));
+        // reload data when a tab is opened, so changes made in other tabs are visible
+        booksTab.setOnSelectionChanged(event -> {
+            if (booksTab.isSelected()) {
+                bookPane.refresh();
+            }
+        });
+        membersTab.setOnSelectionChanged(event -> {
+            if (membersTab.isSelected()) {
+                memberPane.refresh();
+            }
+        });
+        loansTab.setOnSelectionChanged(event -> {
+            if (loansTab.isSelected()) {
+                loanPane.refresh();
+            }
+        });
+
+        TabPane tabs = new TabPane(booksTab, membersTab, loansTab);
+        tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+
+        stage.setScene(new Scene(tabs, 900, 600));
         stage.setTitle("Library System");
         stage.show();
     }
