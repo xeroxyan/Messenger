@@ -74,10 +74,10 @@ public class BookPane extends BorderPane {
     private VBox createForm() {
         Label heading = new Label("Add New Item");
 
-        Label titleLabel  = new Label("Title:");
+        Label titleLabel = new Label("Title:");
         Label authorLabel = new Label("Author:");
-        Label yearLabel   = new Label("Year:");
-        Label typeLabel   = new Label("Type:");
+        Label yearLabel = new Label("Year:");
+        Label typeLabel = new Label("Type:");
 
         typeBox.getItems().addAll(Book.TYPE, Magazine.TYPE);
         typeBox.setValue(Book.TYPE);
@@ -139,10 +139,10 @@ public class BookPane extends BorderPane {
     }
 
     private LibraryItem readItemFromForm() throws ValidationException {
-        String title    = titleField.getText().trim();
-        String author   = authorField.getText().trim();
+        String title = titleField.getText().trim();
+        String author = authorField.getText().trim();
         String yearText = yearField.getText().trim();
-        String type     = typeBox.getValue();
+        String type = typeBox.getValue();
 
         if (title.isEmpty() || author.isEmpty()) {
             throw new ValidationException("Title and author cannot be empty.");

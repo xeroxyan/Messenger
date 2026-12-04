@@ -26,55 +26,22 @@ public class Loan {
         this.returnDate = returnDate;
     }
 
-    public int getId() {
-        return id;
-    }
+    public int getId() { return id; }
+    public int getBookId() { return bookId; }
+    public int getMemberId() { return memberId; }
+    public LocalDate getLoanDate() { return loanDate; }
+    public LocalDate getDueDate() { return dueDate; }
 
-    public int getBookId() {
-        return bookId;
-    }
+    public LocalDate getReturnDate() { return returnDate; }
+    public void setReturnDate(LocalDate returnDate) { this.returnDate = returnDate; }
 
-    public int getMemberId() {
-        return memberId;
-    }
+    public String getBookTitle() { return bookTitle; }
+    public void setBookTitle(String bookTitle) { this.bookTitle = bookTitle; }
 
-    public LocalDate getLoanDate() {
-        return loanDate;
-    }
+    public String getMemberName() { return memberName; }
+    public void setMemberName(String memberName) { this.memberName = memberName; }
 
-    public LocalDate getDueDate() {
-        return dueDate;
-    }
+    public boolean isReturned() { return returnDate != null; }
+    public boolean isOverdue() { return !isReturned() && LocalDate.now().isAfter(dueDate); }
 
-    public LocalDate getReturnDate() {
-        return returnDate;
-    }
-
-    public void setReturnDate(LocalDate returnDate) {
-        this.returnDate = returnDate;
-    }
-
-    public String getBookTitle() {
-        return bookTitle;
-    }
-
-    public void setBookTitle(String bookTitle) {
-        this.bookTitle = bookTitle;
-    }
-
-    public String getMemberName() {
-        return memberName;
-    }
-
-    public void setMemberName(String memberName) {
-        this.memberName = memberName;
-    }
-
-    public boolean isReturned() {
-        return returnDate != null;
-    }
-
-    public boolean isOverdue() {
-        return !isReturned() && LocalDate.now().isAfter(dueDate);
-    }
 }

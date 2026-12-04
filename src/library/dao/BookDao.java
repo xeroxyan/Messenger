@@ -24,11 +24,11 @@ public class BookDao implements Dao<LibraryItem> {
              ResultSet rs = st.executeQuery(sql)) {
 
             while (rs.next()) {
-                int id            = rs.getInt("book_id");
-                String type       = rs.getString("type");
-                String title      = rs.getString("title");
-                String author     = rs.getString("author");
-                int year          = rs.getInt("year");
+                int id = rs.getInt("book_id");
+                String type = rs.getString("type");
+                String title = rs.getString("title");
+                String author = rs.getString("author");
+                int year = rs.getInt("year");
                 boolean available = rs.getBoolean("available");
 
                 items.add(ItemFactory.create(type, id, title, author, year, available));
