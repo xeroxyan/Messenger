@@ -14,11 +14,11 @@ import library.model.ItemFactory;
 import library.model.LibraryItem;
 import library.model.Magazine;
 import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
 import java.time.Year;
 
-/**
- * Books tab: table of all books and magazines and a form to add or delete them.
- */
+
+//Books tab: table of all books and magazines and a form to add or delete them.
 public class BookPane extends BorderPane {
 
     private final BookDao bookDao = new BookDao();
@@ -33,7 +33,7 @@ public class BookPane extends BorderPane {
         setPadding(new Insets(10));
         setCenter(createTable());
         setBottom(createForm());
-        loadBooks();
+        refresh();
     }
 
     private TableView<LibraryItem> createTable() {
@@ -106,7 +106,7 @@ public class BookPane extends BorderPane {
         addButton.setOnAction(event -> addBook());
         clearButton.setOnAction(event -> clearForm());
         deleteButton.setOnAction(event -> deleteSelectedBook());
-        refreshButton.setOnAction(event -> loadBooks());
+        refreshButton.setOnAction(event -> refresh());
 
         HBox buttonRow = new HBox(20);
         buttonRow.getChildren().addAll(addButton, clearButton, deleteButton, refreshButton);
@@ -116,8 +116,7 @@ public class BookPane extends BorderPane {
         form.getChildren().addAll(heading, fieldsGrid, buttonRow);
         return form;
     }
-
-    private void loadBooks() {
+    public void refresh() {
         try {
             table.setItems(FXCollections.observableArrayList(bookDao.selectAll()));
         } catch (SQLException e) {
@@ -131,7 +130,7 @@ public class BookPane extends BorderPane {
             int rows = bookDao.insert(item);
             Alerts.showInfo(rows + " item added successfully.");
             clearForm();
-            loadBooks();
+            refresh();
         } catch (ValidationException e) {
             Alerts.showError(e.getMessage());
         } catch (SQLException e) {
@@ -184,7 +183,10 @@ public class BookPane extends BorderPane {
             } else {
                 Alerts.showError("No item found with ID " + selected.getId() + ".");
             }
-            loadBooks();
+            refresh();
+        } catch (SQLIntegrityConstraintViolationException e) {
+            Alerts.showError("Cannot delete \"" + selected.getTitle()
+                    + "\": this item has loans in the history.");
         } catch (SQLException e) {
             Alerts.showError("Error deleting item: " + e.getMessage());
         }
