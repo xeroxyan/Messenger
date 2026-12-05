@@ -17,7 +17,7 @@ public class Loan {
     private String bookTitle;
     private String memberName;
 
-    public Loan(int id, int bookId, int memberId,LocalDate loanDate, LocalDate dueDate, LocalDate returnDate) {
+    public Loan(int id, int bookId, int memberId, LocalDate loanDate, LocalDate dueDate, LocalDate returnDate) {
         this.id = id;
         this.bookId = bookId;
         this.memberId = memberId;
@@ -42,6 +42,9 @@ public class Loan {
     public void setMemberName(String memberName) { this.memberName = memberName; }
 
     public boolean isReturned() { return returnDate != null; }
+    /**
+     * A loan is overdue when it is not returned and today is after the due date.
+     */
     public boolean isOverdue() { return !isReturned() && LocalDate.now().isAfter(dueDate); }
 
 }

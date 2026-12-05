@@ -6,6 +6,11 @@ package library.model;
  */
 public class ItemFactory {
 
+    /**
+     * Creates a Book or a Magazine depending on the type value.
+     *
+     * @throws IllegalArgumentException if the type is unknown
+     */
     public static LibraryItem create(String type, int id, String title,
                                      String author, int year, boolean available) {
         switch (type) {

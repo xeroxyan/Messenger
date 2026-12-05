@@ -29,6 +29,12 @@ public abstract class LibraryItem {
     // value stored in the "type" column of the database
     public abstract String getType();
 
+    /**
+     * Fine for returning this item late.
+     *
+     * @param daysLate number of days after the due date (0 or less means on time)
+     * @return fine in sum, 0 if the item is not late
+     */
     public int calculateFine(long daysLate) {
         if (daysLate <= 0) {
             return 0;

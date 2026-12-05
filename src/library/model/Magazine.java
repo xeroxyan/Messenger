@@ -1,8 +1,8 @@
 package library.model;
 
-
-// A magazine. Shorter loan period and smaller fine than a book.
-
+/**
+ * A magazine. Shorter loan period and smaller fine than a book.
+ */
 public class Magazine extends LibraryItem {
 
     public static final String TYPE = "MAGAZINE";

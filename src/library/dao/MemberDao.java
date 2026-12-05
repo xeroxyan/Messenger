@@ -22,10 +22,7 @@ public class MemberDao implements Dao<Member> {
              ResultSet rs = st.executeQuery(sql)) {
 
             while (rs.next()) {
-                int id = rs.getInt("member_id");
-                String name = rs.getString("name");
-                String email = rs.getString("email");
-                members.add(new Member(id, name, email));
+                members.add(mapMember(rs));
             }
         }
         return members;
@@ -44,8 +41,7 @@ public class MemberDao implements Dao<Member> {
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    members.add(new Member(rs.getInt("member_id"),
-                            rs.getString("name"), rs.getString("email")));
+                    members.add(mapMember(rs));
                 }
             }
         }
@@ -99,5 +95,13 @@ public class MemberDao implements Dao<Member> {
                 return rs.next();
             }
         }
+    }
+
+    // builds a Member from the current row of the result set
+    private Member mapMember(ResultSet rs) throws SQLException {
+        int id = rs.getInt("member_id");
+        String name = rs.getString("name");
+        String email = rs.getString("email");
+        return new Member(id, name, email);
     }
 }

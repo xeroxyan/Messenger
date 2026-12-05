@@ -12,12 +12,21 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
+/**
+ * Database operations for the loans table.
+ * Issuing and returning an item also change the books table, so they run in a transaction.
+ */
 public class LoanDao implements Dao<Loan> {
-    private static final String SELECT_ALL ="SELECT l.loan_id, l.book_id, l.member_id, l.loan_date, l.due_date, l.return_date, "+ "b.title, m.name "+ "FROM loans l "
-    + "JOIN books b ON l.book_id = b.book_id "
-    + "JOIN members m ON l.member_id = m.member_id "
-    + "ORDER BY l.loan_id DESC";
+
+    private static final String SELECT_ALL =
+            "SELECT l.loan_id, l.book_id, l.member_id, l.loan_date, l.due_date, l.return_date, "
+            + "b.title, m.name "
+            + "FROM loans l "
+            + "JOIN books b ON l.book_id = b.book_id "
+            + "JOIN members m ON l.member_id = m.member_id "
+            + "ORDER BY l.loan_id DESC";
 
     @Override
     public List<Loan> selectAll() throws SQLException {
@@ -28,44 +37,29 @@ public class LoanDao implements Dao<Loan> {
              ResultSet rs = st.executeQuery(SELECT_ALL)) {
 
             while (rs.next()) {
-                Loan loan = new Loan(
-                        rs.getInt("loan_id"),
-                        rs.getInt("book_id"),
-                        rs.getInt("member_id"),
-                        toLocalDate(rs.getDate("loan_date")),
-                        toLocalDate(rs.getDate("due_date")),
-                        toLocalDate(rs.getDate("return_date")));
-                loan.setBookTitle(rs.getString("title"));
-                loan.setMemberName(rs.getString("name"));
-                loans.add(loan);
+                loans.add(mapLoan(rs));
             }
         }
         return loans;
     }
 
     public List<Loan> selectActive() throws SQLException {
-        List<Loan> active = new ArrayList<>();
-        for (Loan loan : selectAll()) {
-            if (!loan.isReturned()) {
-                active.add(loan);
-            }
-        }
-        return active;
+        return selectAll().stream()
+                .filter(loan -> !loan.isReturned())
+                .collect(Collectors.toList());
     }
 
     public List<Loan> selectOverdue() throws SQLException {
-        List<Loan> overdue = new ArrayList<>();
-        for (Loan loan : selectAll()) {
-            if (loan.isOverdue()) {
-                overdue.add(loan);
-            }
-        }
-        return overdue;
+        return selectAll().stream()
+                .filter(Loan::isOverdue)
+                .collect(Collectors.toList());
     }
 
+    // part of the common CRUD interface; the program uses issueLoan because it needs a transaction
     @Override
     public int insert(Loan loan) throws SQLException {
-        String sql = "INSERT INTO loans (book_id, member_id, loan_date, due_date, return_date) " + "VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO loans (book_id, member_id, loan_date, due_date, return_date) "
+                   + "VALUES (?, ?, ?, ?, ?)";
 
         try (Connection con = DatabaseManager.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -78,6 +72,7 @@ public class LoanDao implements Dao<Loan> {
         }
     }
 
+    // part of the common CRUD interface; the program uses returnLoan because it needs a transaction
     @Override
     public int update(Loan loan) throws SQLException {
         String sql = "UPDATE loans SET due_date = ?, return_date = ? WHERE loan_id = ?";
@@ -91,6 +86,7 @@ public class LoanDao implements Dao<Loan> {
         }
     }
 
+    // part of the common CRUD interface; the program uses issueLoan/returnLoan because they need a transaction
     @Override
     public int delete(int id) throws SQLException {
         String sql = "DELETE FROM loans WHERE loan_id = ?";
@@ -115,6 +111,17 @@ public class LoanDao implements Dao<Loan> {
         }
     }
 
+    /**
+     * Gives an item to a member: adds a row to loans and marks the item as not available.
+     * Both changes run in one transaction, so either both are saved or none.
+     *
+     * @param bookId   ID of the item to issue
+     * @param memberId ID of the member who takes the item
+     * @return due date of the new loan
+     * @throws ValidationException       if the item or the member does not exist
+     * @throws ItemNotAvailableException if the item is already on loan
+     * @throws SQLException              if a database error happens
+     */
     public LocalDate issueLoan(int bookId, int memberId)
             throws SQLException, ValidationException, ItemNotAvailableException {
 
@@ -135,7 +142,8 @@ public class LoanDao implements Dao<Loan> {
                 LocalDate today = LocalDate.now();
                 LocalDate dueDate = today.plusDays(item.getLoanDays());
 
-                String insertSql = "INSERT INTO loans (book_id, member_id, loan_date, due_date) " + "VALUES (?, ?, ?, ?)";
+                String insertSql = "INSERT INTO loans (book_id, member_id, loan_date, due_date) "
+                                 + "VALUES (?, ?, ?, ?)";
                 try (PreparedStatement ps = con.prepareStatement(insertSql)) {
                     ps.setInt(1, bookId);
                     ps.setInt(2, memberId);
@@ -154,9 +162,21 @@ public class LoanDao implements Dao<Loan> {
         }
     }
 
+    /**
+     * Returns an item: sets the return date of the loan and marks the item as available.
+     * Both changes run in one transaction, so either both are saved or none.
+     *
+     * @param loanId ID of the loan to close
+     * @return fine in sum, 0 if the item is returned on time
+     * @throws ValidationException if the loan does not exist or is already returned
+     * @throws SQLException        if a database error happens
+     */
     public int returnLoan(int loanId) throws SQLException, ValidationException {
-        String selectSql = "SELECT l.book_id, l.due_date, l.return_date, "+ "b.type, b.title, b.author, b.year, b.available "
-        + "FROM loans l JOIN books b ON l.book_id = b.book_id "+ "WHERE l.loan_id = ? FOR UPDATE";
+        String selectSql = "SELECT l.book_id, l.due_date, l.return_date, "
+                         + "b.type, b.title, b.author, b.year, b.available "
+                         + "FROM loans l JOIN books b ON l.book_id = b.book_id "
+                         + "WHERE l.loan_id = ? FOR UPDATE";
+
         try (Connection con = DatabaseManager.getConnection()) {
             con.setAutoCommit(false);
             try {
@@ -175,9 +195,7 @@ public class LoanDao implements Dao<Loan> {
                         }
                         bookId  = rs.getInt("book_id");
                         dueDate = toLocalDate(rs.getDate("due_date"));
-                        item = ItemFactory.create(rs.getString("type"), bookId,
-                                rs.getString("title"), rs.getString("author"),
-                                rs.getInt("year"), rs.getBoolean("available"));
+                        item = mapItem(rs, bookId);
                     }
                 }
 
@@ -200,8 +218,10 @@ public class LoanDao implements Dao<Loan> {
             }
         }
     }
+
     private LibraryItem findItem(Connection con, int bookId) throws SQLException {
-        String sql = "SELECT type, title, author, year, available FROM books " + "WHERE book_id = ? FOR UPDATE";
+        String sql = "SELECT type, title, author, year, available FROM books "
+                   + "WHERE book_id = ? FOR UPDATE";
 
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, bookId);
@@ -209,9 +229,7 @@ public class LoanDao implements Dao<Loan> {
                 if (!rs.next()) {
                     return null;
                 }
-                return ItemFactory.create(rs.getString("type"), bookId,
-                        rs.getString("title"), rs.getString("author"),
-                        rs.getInt("year"), rs.getBoolean("available"));
+                return mapItem(rs, bookId);
             }
         }
     }
@@ -235,6 +253,27 @@ public class LoanDao implements Dao<Loan> {
             ps.setInt(2, bookId);
             ps.executeUpdate();
         }
+    }
+
+    // builds a Loan from the current row of SELECT_ALL
+    private Loan mapLoan(ResultSet rs) throws SQLException {
+        Loan loan = new Loan(
+                rs.getInt("loan_id"),
+                rs.getInt("book_id"),
+                rs.getInt("member_id"),
+                toLocalDate(rs.getDate("loan_date")),
+                toLocalDate(rs.getDate("due_date")),
+                toLocalDate(rs.getDate("return_date")));
+        loan.setBookTitle(rs.getString("title"));
+        loan.setMemberName(rs.getString("name"));
+        return loan;
+    }
+
+    // builds a Book or Magazine from the type, title, author, year and available columns
+    private static LibraryItem mapItem(ResultSet rs, int bookId) throws SQLException {
+        return ItemFactory.create(rs.getString("type"), bookId,
+                rs.getString("title"), rs.getString("author"),
+                rs.getInt("year"), rs.getBoolean("available"));
     }
 
     private static LocalDate toLocalDate(java.sql.Date date) {

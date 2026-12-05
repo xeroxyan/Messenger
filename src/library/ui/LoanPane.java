@@ -19,8 +19,8 @@ import library.model.Member;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Loans tab: list of loans with filter and search, issuing and returning items.
@@ -186,24 +186,17 @@ public class LoanPane extends BorderPane {
             return loans;
         }
 
-        List<Loan> result = new ArrayList<>();
-        for (Loan loan : loans) {
-            if (loan.getBookTitle().toLowerCase().contains(text)
-                    || loan.getMemberName().toLowerCase().contains(text)) {
-                result.add(loan);
-            }
-        }
-        return result;
+        return loans.stream()
+                .filter(loan -> loan.getBookTitle().toLowerCase().contains(text)
+                        || loan.getMemberName().toLowerCase().contains(text))
+                .collect(Collectors.toList());
     }
 
     private void loadChoices() {
         try {
-            List<LibraryItem> available = new ArrayList<>();
-            for (LibraryItem item : bookDao.selectAll()) {
-                if (item.isAvailable()) {
-                    available.add(item);
-                }
-            }
+            List<LibraryItem> available = bookDao.selectAll().stream()
+                    .filter(LibraryItem::isAvailable)
+                    .collect(Collectors.toList());
             itemBox.setItems(FXCollections.observableArrayList(available));
             memberBox.setItems(FXCollections.observableArrayList(memberDao.selectAll()));
         } catch (SQLException e) {
