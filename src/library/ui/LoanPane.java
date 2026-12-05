@@ -28,12 +28,12 @@ import java.util.List;
  */
 public class LoanPane extends BorderPane {
 
-    private static final String FILTER_ALL = "All";
-    private static final String FILTER_ACTIVE = "Active";
+    private static final String FILTER_ALL     = "All";
+    private static final String FILTER_ACTIVE  = "Active";
     private static final String FILTER_OVERDUE = "Overdue";
 
-    private final LoanDao loanDao = new LoanDao();
-    private final BookDao bookDao = new BookDao();
+    private final LoanDao loanDao     = new LoanDao();
+    private final BookDao bookDao     = new BookDao();
     private final MemberDao memberDao = new MemberDao();
 
     private final TableView<Loan> table = new TableView<>();
@@ -63,7 +63,8 @@ public class LoanPane extends BorderPane {
         Button searchButton = new Button("Search");
         searchButton.setOnAction(event -> loadLoans());
 
-        HBox bar = new HBox(10, new Label("Show:"), filterBox, new Label("Search:"), searchField, searchButton);
+        HBox bar = new HBox(10, new Label("Show:"), filterBox,
+                new Label("Search:"), searchField, searchButton);
         bar.setPadding(new Insets(0, 0, 10, 0));
         return bar;
     }
@@ -97,7 +98,6 @@ public class LoanPane extends BorderPane {
         table.getColumns().add(returnDateCol);
         table.setPlaceholder(new Label("No loans found."));
 
-        // overdue rows are painted red
         table.setRowFactory(tv -> new TableRow<Loan>() {
             @Override
             protected void updateItem(Loan loan, boolean empty) {
@@ -119,6 +119,8 @@ public class LoanPane extends BorderPane {
         itemBox.setPrefWidth(300);
         memberBox.setPromptText("Choose member");
         memberBox.setPrefWidth(300);
+        keepPromptText(itemBox);
+        keepPromptText(memberBox);
 
         GridPane fieldsGrid = new GridPane();
         fieldsGrid.setHgap(10);
@@ -128,8 +130,8 @@ public class LoanPane extends BorderPane {
         fieldsGrid.add(new Label("Member:"), 0, 1);
         fieldsGrid.add(memberBox, 1, 1);
 
-        Button issueButton = new Button("Issue");
-        Button returnButton = new Button("Return selected");
+        Button issueButton   = new Button("Issue");
+        Button returnButton  = new Button("Return selected");
         Button refreshButton = new Button("Refresh");
 
         issueButton.setOnAction(event -> issueItem());
@@ -143,7 +145,17 @@ public class LoanPane extends BorderPane {
         return form;
     }
 
-    // reloads the table and both drop-down lists
+
+    private <T> void keepPromptText(ComboBox<T> box) {
+        box.setButtonCell(new ListCell<T>() {
+            @Override
+            protected void updateItem(T item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? box.getPromptText() : item.toString());
+            }
+        });
+    }
+
     public void refresh() {
         loadLoans();
         loadChoices();
@@ -168,7 +180,6 @@ public class LoanPane extends BorderPane {
         }
     }
 
-    // keeps loans whose book title or member name contains the search text
     private List<Loan> filterBySearch(List<Loan> loans) {
         String text = searchField.getText().trim().toLowerCase();
         if (text.isEmpty()) {
@@ -242,8 +253,10 @@ public class LoanPane extends BorderPane {
                 Alerts.showInfo("\"" + selected.getBookTitle() + "\" returned on time.");
             }
             refresh();
-        } 
-        catch (ValidationException e) { Alerts.showError(e.getMessage()); } 
-        catch (SQLException e) { Alerts.showError("Error returning item: " + e.getMessage()); }
+        } catch (ValidationException e) {
+            Alerts.showError(e.getMessage());
+        } catch (SQLException e) {
+            Alerts.showError("Error returning item: " + e.getMessage());
+        }
     }
 }
