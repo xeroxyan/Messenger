@@ -1,0 +1,272 @@
+@startuml class-diagram
+' UML class diagram of the Library System.
+' Same content as the Mermaid diagram in README.md.
+' A PNG can be made at https://www.plantuml.com/plantuml
+
+skinparam classAttributeIconSize 0
+hide empty members
+
+package library {
+    class LibraryApp {
+        +start(Stage stage) : void
+        -canConnect() : boolean
+        +{static} main(String[] args) : void
+    }
+}
+
+package model {
+    abstract class LibraryItem {
+        -int id
+        -String title
+        -String author
+        -int year
+        -boolean available
+        #LibraryItem(int id, String title, String author, int year, boolean available)
+        +{abstract} getLoanDays() : int
+        +{abstract} getFinePerDay() : int
+        +{abstract} getType() : String
+        +calculateFine(long daysLate) : int
+        +getId() : int
+        +getTitle() : String
+        +setTitle(String title) : void
+        +getAuthor() : String
+        +setAuthor(String author) : void
+        +getYear() : int
+        +setYear(int year) : void
+        +isAvailable() : boolean
+        +setAvailable(boolean available) : void
+        +toString() : String
+    }
+    class Book {
+        +{static} String TYPE
+        +getLoanDays() : int
+        +getFinePerDay() : int
+        +getType() : String
+    }
+    class Magazine {
+        +{static} String TYPE
+        +getLoanDays() : int
+        +getFinePerDay() : int
+        +getType() : String
+    }
+    class ItemFactory {
+        +{static} create(String type, int id, String title, String author, int year, boolean available) : LibraryItem
+        +{static} createNew(String type, String title, String author, int year) : LibraryItem
+    }
+    class Member {
+        -int id
+        -String name
+        -String email
+        +Member(int id, String name, String email)
+        +Member(String name, String email)
+        +getId() : int
+        +getName() : String
+        +setName(String name) : void
+        +getEmail() : String
+        +setEmail(String email) : void
+        +toString() : String
+    }
+    class Loan {
+        -int id
+        -int bookId
+        -int memberId
+        -LocalDate loanDate
+        -LocalDate dueDate
+        -LocalDate returnDate
+        -String bookTitle
+        -String memberName
+        +getId() : int
+        +getBookId() : int
+        +getMemberId() : int
+        +getLoanDate() : LocalDate
+        +getDueDate() : LocalDate
+        +getReturnDate() : LocalDate
+        +setReturnDate(LocalDate returnDate) : void
+        +getBookTitle() : String
+        +setBookTitle(String bookTitle) : void
+        +getMemberName() : String
+        +setMemberName(String memberName) : void
+        +isReturned() : boolean
+        +isOverdue() : boolean
+    }
+}
+
+package dao {
+    interface "Dao<T>" as Dao {
+        +selectAll() : List<T>
+        +insert(T item) : int
+        +update(T item) : int
+        +delete(int id) : int
+        +exists(int id) : boolean
+    }
+    class BookDao {
+        +selectAll() : List<LibraryItem>
+        +insert(LibraryItem item) : int
+        +update(LibraryItem item) : int
+        +delete(int id) : int
+        +exists(int id) : boolean
+        -mapItem(ResultSet rs) : LibraryItem
+    }
+    class MemberDao {
+        +selectAll() : List<Member>
+        +search(String text) : List<Member>
+        +insert(Member member) : int
+        +update(Member member) : int
+        +delete(int id) : int
+        +exists(int id) : boolean
+        -mapMember(ResultSet rs) : Member
+    }
+    class LoanDao {
+        -{static} String SELECT_ALL
+        +selectAll() : List<Loan>
+        +selectActive() : List<Loan>
+        +selectOverdue() : List<Loan>
+        +insert(Loan loan) : int
+        +update(Loan loan) : int
+        +delete(int id) : int
+        +exists(int id) : boolean
+        +issueLoan(int bookId, int memberId) : LocalDate
+        +returnLoan(int loanId) : int
+        -findItem(Connection con, int bookId) : LibraryItem
+        -memberExists(Connection con, int memberId) : boolean
+        -setAvailable(Connection con, int bookId, boolean available) : void
+        -mapLoan(ResultSet rs) : Loan
+        -{static} mapItem(ResultSet rs, int bookId) : LibraryItem
+        -{static} toLocalDate(Date date) : LocalDate
+        -{static} toSqlDate(LocalDate date) : Date
+    }
+}
+
+package db {
+    class DatabaseManager {
+        -{static} String DB_URL
+        -{static} String USER
+        -{static} String PASSWORD
+        +{static} getConnection() : Connection
+    }
+}
+
+package exception {
+    class ValidationException {
+        +ValidationException(String message)
+    }
+    class ItemNotAvailableException {
+        +ItemNotAvailableException(String title)
+    }
+}
+
+package ui {
+    class BookPane {
+        -BookDao bookDao
+        -TableView<LibraryItem> table
+        -TextField titleField
+        -TextField authorField
+        -TextField yearField
+        -ChoiceBox<String> typeBox
+        +refresh() : void
+        -createTable() : TableView<LibraryItem>
+        -createForm() : VBox
+        -addBook() : void
+        -readItemFromForm() : LibraryItem
+        -deleteSelectedBook() : void
+        -clearForm() : void
+    }
+    class MemberPane {
+        -MemberDao memberDao
+        -TableView<Member> table
+        -TextField searchField
+        -TextField nameField
+        -TextField emailField
+        +refresh() : void
+        -createSearchBar() : HBox
+        -createTable() : TableView<Member>
+        -createForm() : VBox
+        -searchMembers() : void
+        -addMember() : void
+        -updateSelectedMember() : void
+        -readMemberFromForm(int id) : Member
+        -deleteSelectedMember() : void
+        -clearForm() : void
+    }
+    class LoanPane {
+        -{static} String FILTER_ALL
+        -{static} String FILTER_ACTIVE
+        -{static} String FILTER_OVERDUE
+        -LoanDao loanDao
+        -BookDao bookDao
+        -MemberDao memberDao
+        -TableView<Loan> table
+        -ChoiceBox<String> filterBox
+        -TextField searchField
+        -ComboBox<LibraryItem> itemBox
+        -ComboBox<Member> memberBox
+        +refresh() : void
+        -createFilterBar() : HBox
+        -createTable() : TableView<Loan>
+        -createForm() : VBox
+        -keepPromptText(ComboBox<T> box) : void
+        -loadLoans() : void
+        -filterBySearch(List<Loan> loans) : List<Loan>
+        -loadChoices() : void
+        -issueItem() : void
+        -returnSelectedLoan() : void
+    }
+    class Alerts {
+        +{static} showInfo(String message) : void
+        +{static} showError(String message) : void
+        +{static} confirm(String message) : boolean
+    }
+}
+
+class Application <<JavaFX>>
+class BorderPane <<JavaFX>>
+class Exception <<Java>>
+
+' Inheritance
+LibraryItem <|-- Book
+LibraryItem <|-- Magazine
+Exception <|-- ValidationException
+Exception <|-- ItemNotAvailableException
+Application <|-- LibraryApp
+BorderPane <|-- BookPane
+BorderPane <|-- MemberPane
+BorderPane <|-- LoanPane
+
+' Interface implementation
+Dao <|.. BookDao : T = LibraryItem
+Dao <|.. MemberDao : T = Member
+Dao <|.. LoanDao : T = Loan
+
+' Composition: the main window owns the tabs
+LibraryApp *-- BookPane
+LibraryApp *-- MemberPane
+LibraryApp *-- LoanPane
+
+' Associations: UI panes hold DAO objects
+BookPane --> BookDao
+MemberPane --> MemberDao
+LoanPane --> LoanDao
+LoanPane --> BookDao
+LoanPane --> MemberDao
+
+' Associations between model classes (by ID)
+Loan "0..*" --> "1" LibraryItem : bookId
+Loan "0..*" --> "1" Member : memberId
+
+' Dependencies
+ItemFactory ..> Book : creates
+ItemFactory ..> Magazine : creates
+BookDao ..> ItemFactory : uses
+LoanDao ..> ItemFactory : uses
+BookDao ..> DatabaseManager : uses
+MemberDao ..> DatabaseManager : uses
+LoanDao ..> DatabaseManager : uses
+LibraryApp ..> DatabaseManager : checks connection
+LoanDao ..> ValidationException : throws
+LoanDao ..> ItemNotAvailableException : throws
+BookPane ..> Alerts
+MemberPane ..> Alerts
+LoanPane ..> Alerts
+LibraryApp ..> Alerts
+
+@enduml

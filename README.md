@@ -113,7 +113,8 @@ src/library/
         Alerts.java                  information, error and confirmation dialogs
 sql/library_db.sql                   database schema and sample data
 docs/
-    uml/                             UML class diagram (PNG, SVG, PlantUML source)
+    uml/
+        class-diagram.puml           UML class diagram (PlantUML source)
     screenshots/                     screenshots of the program
     test-cases.md                    manual test cases
 lib/                                 MySQL connector and JavaFX SDK
@@ -135,56 +136,6 @@ Loan dates are counted from the current date, so the overdue loan exists on any 
 the script is run.
 
 ## UML class diagram
-
-![UML class diagram](docs/uml/class-diagram.png)
-
-The source file is `docs/uml/class-diagram.puml` (PlantUML). The SVG version can be
-zoomed without losing quality.
-
-## OOP and design
-
-- **Encapsulation**: all fields of the model classes are private and are accessed
-  through getters and setters.
-- **Inheritance**: `Book` and `Magazine` extend the abstract class `LibraryItem`.
-  `ValidationException` and `ItemNotAvailableException` extend `Exception`.
-- **Abstraction**: `LibraryItem` declares abstract methods `getLoanDays()`,
-  `getFinePerDay()` and `getType()`. The interface `Dao<T>` declares the CRUD methods
-  `selectAll`, `insert`, `update`, `delete`, `exists`.
-- **Polymorphism**: `calculateFine()` is written once in `LibraryItem` and uses
-  `getFinePerDay()`, which returns a different value for a book and a magazine.
-  The due date of a loan uses `getLoanDays()` in the same way.
-- **Factory pattern**: `ItemFactory` creates a `Book` or a `Magazine` from the `type`
-  value stored in the database.
-- **DAO pattern**: all SQL is in the `dao` package. The `ui` classes call DAO methods
-  and never work with SQL directly.
-
-## Error handling and data safety
-
-- All queries use `PreparedStatement` with parameters, which protects against
-  SQL injection.
-- Connections, statements and result sets are closed automatically with
-  try-with-resources.
-- Issuing and returning a loan change two tables (`loans` and `books`). Both run in one
-  transaction (`setAutoCommit(false)`, `commit()`, `rollback()`), so either both
-  changes are saved or none.
-- `ValidationException` and `ItemNotAvailableException` are caught in the UI and shown
-  to the user in an error dialog. Foreign key errors (deleting a book or member with
-  loans) are caught as `SQLIntegrityConstraintViolationException` and shown as a clear
-  message.
-
-## Testing
-
-Manual test cases for every tab and for database errors are in
-[docs/test-cases.md](docs/test-cases.md). Reset the database with `sql/library_db.sql`
-before running them.
-
-## Libraries
-
-- JavaFX 25 (`javafx.controls`)
-- MySQL Connector/J 5.1.49
-- Java standard library: `java.sql` (JDBC), `java.time` (dates), `java.util` (collections)
-
-## UML class diagram (Mermaid)
 
 ```mermaid
 classDiagram
@@ -291,6 +242,7 @@ classDiagram
             +update(LibraryItem item) int
             +delete(int id) int
             +exists(int id) boolean
+            -mapItem(ResultSet rs) LibraryItem
         }
         class MemberDao {
             +selectAll() List~Member~
@@ -299,6 +251,7 @@ classDiagram
             +update(Member member) int
             +delete(int id) int
             +exists(int id) boolean
+            -mapMember(ResultSet rs) Member
         }
         class LoanDao {
             -String SELECT_ALL$
@@ -314,6 +267,8 @@ classDiagram
             -findItem(Connection con, int bookId) LibraryItem
             -memberExists(Connection con, int memberId) boolean
             -setAvailable(Connection con, int bookId, boolean available) void
+            -mapLoan(ResultSet rs) Loan
+            -mapItem(ResultSet rs, int bookId)$ LibraryItem
             -toLocalDate(Date date)$ LocalDate
             -toSqlDate(LocalDate date)$ Date
         }
@@ -457,3 +412,48 @@ classDiagram
     LoanPane ..> Alerts
     LibraryApp ..> Alerts
 ```
+
+The same diagram as PlantUML source is in `docs/uml/class-diagram.puml`; a PNG can be made from it at https://www.plantuml.com/plantuml.
+
+## OOP and design
+
+- **Encapsulation**: all fields of the model classes are private and are accessed
+  through getters and setters.
+- **Inheritance**: `Book` and `Magazine` extend the abstract class `LibraryItem`.
+  `ValidationException` and `ItemNotAvailableException` extend `Exception`.
+- **Abstraction**: `LibraryItem` declares abstract methods `getLoanDays()`,
+  `getFinePerDay()` and `getType()`. The interface `Dao<T>` declares the CRUD methods
+  `selectAll`, `insert`, `update`, `delete`, `exists`.
+- **Polymorphism**: `calculateFine()` is written once in `LibraryItem` and uses
+  `getFinePerDay()`, which returns a different value for a book and a magazine.
+  The due date of a loan uses `getLoanDays()` in the same way.
+- **Factory pattern**: `ItemFactory` creates a `Book` or a `Magazine` from the `type`
+  value stored in the database.
+- **DAO pattern**: all SQL is in the `dao` package. The `ui` classes call DAO methods
+  and never work with SQL directly.
+
+## Error handling and data safety
+
+- All queries use `PreparedStatement` with parameters, which protects against
+  SQL injection.
+- Connections, statements and result sets are closed automatically with
+  try-with-resources.
+- Issuing and returning a loan change two tables (`loans` and `books`). Both run in one
+  transaction (`setAutoCommit(false)`, `commit()`, `rollback()`), so either both
+  changes are saved or none.
+- `ValidationException` and `ItemNotAvailableException` are caught in the UI and shown
+  to the user in an error dialog. Foreign key errors (deleting a book or member with
+  loans) are caught as `SQLIntegrityConstraintViolationException` and shown as a clear
+  message.
+
+## Testing
+
+Manual test cases for every tab and for database errors are in
+[docs/test-cases.md](docs/test-cases.md). Reset the database with `sql/library_db.sql`
+before running them.
+
+## Libraries
+
+- JavaFX 25 (`javafx.controls`)
+- MySQL Connector/J 5.1.49
+- Java standard library: `java.sql` (JDBC), `java.time` (dates), `java.util` (collections)
