@@ -18,9 +18,9 @@ import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.time.Year;
 
-/**
- * Books tab: table of all books and magazines and a form to add or delete them.
- */
+
+// Books tab: table of all books and magazines and a form to add or delete them.
+
 public class BookPane extends BorderPane {
 
     private final BookDao bookDao = new BookDao();
