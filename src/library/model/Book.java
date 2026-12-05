@@ -1,8 +1,8 @@
 package library.model;
 
-/**
- * A regular book. Can be borrowed for two weeks.
- */
+
+// A regular book. Can be borrowed for two weeks.
+
 public class Book extends LibraryItem {
 
     public static final String TYPE = "BOOK";

@@ -7,9 +7,9 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * CRUD operations for the members table.
- */
+
+// CRUD operations for the members table.
+
 public class MemberDao implements Dao<Member> {
 
     @Override

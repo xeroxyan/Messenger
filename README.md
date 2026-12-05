@@ -4,38 +4,59 @@ Desktop application for managing a small library: books and magazines, members a
 Written in Java with a JavaFX interface. All data is stored in a MySQL database and
 accessed through JDBC.
 
-## Features
+## Problem statement
+
+A small school or university library often keeps track of its books, readers and loans
+on paper or in Excel. With such records it is hard to see which books are on loan right
+now, who has not returned a book on time and how big the fine is. This program keeps
+all this data in a MySQL database and shows it in a simple window with three tabs.
+The user of the program is the librarian.
+
+## Requirements
+
+### Functional requirements
 
 **Books tab**
-- List of all items (books and magazines) with ID, type, title, author, year,
+- FR1. Show a list of all items (books and magazines) with ID, type, title, author, year,
   availability and loan period.
-- Add a new book or magazine.
-- Delete the selected item (with confirmation). An item that has loans in the history
-  cannot be deleted.
+- FR2. Add a book or magazine.
+- FR3. Delete an item without loan history (with confirmation). An item that has loans
+  in the history cannot be deleted.
 
 **Members tab**
-- List of all members with ID, name and email.
-- Search by name or email.
-- Add a member, edit the selected member, delete the selected member (with confirmation).
-  A member who has loans in the history cannot be deleted.
+- FR4. Show a list of all members with ID, name and email.
+- FR5. Search members by name or email.
+- FR6. Add a member, edit the selected member, delete the selected member (with
+  confirmation). A member who has loans in the history cannot be deleted.
 
 **Loans tab**
-- List of all loans with book title, member name, loan date, due date and return date.
-- Filter: All / Active (not returned) / Overdue. Overdue loans are highlighted in red.
-- Search by book title or member name.
-- Issue an item to a member. Only available items are shown in the list.
+- FR7. Show a list of all loans with book title, member name, loan date, due date and
+  return date.
+- FR8. Filter loans: All / Active (not returned) / Overdue. Overdue loans are highlighted
+  in red.
+- FR9. Search loans by book title or member name.
+- FR10. Issue an item to a member. Only available items are shown in the list.
   The due date is set automatically: 14 days for a book, 7 days for a magazine.
-- Return the selected loan. If it is returned late, the program shows the fine:
+- FR11. Return the selected loan. If it is returned late, the program shows the fine:
   1000 sum per day for a book, 500 sum per day for a magazine.
 
-**Input checks and error messages**
-- Title and author cannot be empty (max 100 and 60 characters).
-- Year must be a number between 1000 and the current year.
-- Member name cannot be empty, email must have a valid format (optional field).
-- An item that is already on loan cannot be issued again.
-- A loan cannot be returned twice.
-- If MySQL is not running or the login is wrong, the program shows one error message
-  at startup and closes.
+**Input checks**
+- FR12. Check the user input before saving:
+  - title and author cannot be empty (max 100 and 60 characters);
+  - year must be a number between 1000 and the current year;
+  - member name cannot be empty, email must have a valid format (optional field);
+  - an item that is already on loan cannot be issued again;
+  - a loan cannot be returned twice.
+
+### Non-functional requirements
+
+- NFR1. All data is stored in a MySQL database and accessed through JDBC.
+- NFR2. All queries with user input use `PreparedStatement` with parameters.
+- NFR3. Issuing and returning an item are transactions: the changes in `loans` and
+  `books` are saved together or not at all.
+- NFR4. Invalid input and database errors are shown as clear error messages. If MySQL is
+  not running or the login is wrong, the program shows one error message at startup
+  and closes.
 
 ## Screenshots
 
@@ -51,7 +72,7 @@ accessed through JDBC.
 |------------------|----------------|
 | ![Validation error](docs/screenshots/04-validation-error.png) | ![Delete blocked](docs/screenshots/05-delete-blocked.png) |
 
-## Requirements
+## Software needed
 
 - JDK 25 or newer
 - JavaFX SDK 25
@@ -83,6 +104,33 @@ java -cp "bin;lib/*" --module-path lib/javafx-sdk/lib --add-modules javafx.contr
 ```
 
 On macOS or Linux use `:` instead of `;` in the classpath (`"bin:lib/*"`).
+
+## User guide
+
+**Add a book**
+1. Open the Books tab.
+2. Enter the title, author and year, choose the type (BOOK or MAGAZINE).
+3. Click Add. The new item appears in the table.
+
+**Add a member**
+1. Open the Members tab.
+2. Enter the name and, if you want, the email.
+3. Click Add.
+
+**Issue a book**
+1. Open the Loans tab.
+2. Choose an available item and a member in the Issue Item form.
+3. Click Issue. The program shows the due date.
+
+**Return a book and see the fine**
+1. Open the Loans tab and select the loan in the table.
+2. Click Return selected.
+3. The program says that the item was returned on time, or shows the fine if it is late.
+
+**Find overdue loans**
+1. Open the Loans tab.
+2. In "Show" choose Overdue. Overdue loans are shown in red.
+3. To find one member or book, type the name or title in "Search" and click Search.
 
 ## Project structure
 
@@ -456,4 +504,13 @@ before running them.
 
 - JavaFX 25 (`javafx.controls`)
 - MySQL Connector/J 5.1.49
-- Java standard library: `java.sql` (JDBC), `java.time` (dates), `java.util` (collections)
+- Java standard library: `java.sql` (JDBC), `java.time` (dates), `java.util` (collections),
+  `java.util.stream` (filtering lists)
+
+## References
+
+- JavaFX documentation: https://openjfx.io/
+- MySQL Connector/J documentation: https://dev.mysql.com/doc/connector-j/en/
+- Oracle Java SE API documentation: https://docs.oracle.com/en/java/javase/25/docs/api/
+  (`java.sql`, `java.time`, `java.util.stream`)
+- Course materials: Lab10 (JavaFX), Lab11 (JDBC and MySQL)

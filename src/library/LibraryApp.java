@@ -14,9 +14,9 @@ import library.ui.MemberPane;
 import java.sql.Connection;
 import java.sql.SQLException;
 
-/**
- * Main window of the Library System with Books, Members and Loans tabs.
- */
+
+// Main window of the Library System with Books, Members and Loans tabs.
+
 public class LibraryApp extends Application {
 
     @Override

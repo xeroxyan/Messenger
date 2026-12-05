@@ -5,9 +5,9 @@ import javafx.scene.control.ButtonType;
 
 import java.util.Optional;
 
-/**
- * Small helper for showing message dialogs.
- */
+
+// Small helper for showing message dialogs.
+
 public class Alerts {
 
     public static void showInfo(String message) {

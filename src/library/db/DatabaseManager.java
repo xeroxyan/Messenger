@@ -10,11 +10,10 @@ import java.sql.SQLException;
  */
 public class DatabaseManager {
 
-    private static final String DB_URL = "jdbc:mysql://localhost:3306/library_db?useSSL=false";
+    private static final String DB_URL = "jdbc:mysql://localhost:3306/library_db?useSSL=false&allowPublicKeyRetrieval=true";
     private static final String USER = "root";
     // each team member sets their own MySQL password here locally
-    // and does not commit it to the repository
-    private static final String PASSWORD = "your_password";
+    private static final String PASSWORD = "abcd1234";
 
     public static Connection getConnection() throws SQLException {
         return DriverManager.getConnection(DB_URL, USER, PASSWORD);

@@ -15,9 +15,9 @@ import library.model.Member;
 import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
 
-/**
- * Members tab: table of members with search and a form to add, edit or delete them.
- */
+
+// Members tab: table of members with search and a form to add, edit or delete them.
+
 public class MemberPane extends BorderPane {
 
     private final MemberDao memberDao = new MemberDao();

@@ -1,8 +1,7 @@
 package library.model;
 
-/**
- * A library member who can borrow books.
- */
+// A library member who can borrow books.
+
 public class Member {
 
     private int id;
