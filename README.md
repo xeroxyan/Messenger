@@ -47,9 +47,9 @@ accessed through JDBC.
 |-------|-----------------|
 | ![Loans](docs/screenshots/03-loans.png) | ![Issue](docs/screenshots/06-issue.png) |
 
-| Validation error |
-|------------------|
-| ![Validation error](docs/screenshots/04-validation-error.png) |
+| Validation error | Delete blocked |
+|------------------|----------------|
+| ![Validation error](docs/screenshots/04-validation-error.png) | ![Delete blocked](docs/screenshots/05-delete-blocked.png) |
 
 ## Requirements
 

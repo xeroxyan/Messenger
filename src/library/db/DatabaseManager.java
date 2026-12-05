@@ -12,7 +12,9 @@ public class DatabaseManager {
 
     private static final String DB_URL = "jdbc:mysql://localhost:3306/library_db?useSSL=false";
     private static final String USER = "root";
-    private static final String PASSWORD = "abcd1234";
+    // each team member sets their own MySQL password here locally
+    // and does not commit it to the repository
+    private static final String PASSWORD = "your_password";
 
     public static Connection getConnection() throws SQLException {
         return DriverManager.getConnection(DB_URL, USER, PASSWORD);

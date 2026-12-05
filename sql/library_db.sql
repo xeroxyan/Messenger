@@ -69,7 +69,7 @@ INSERT INTO loans (book_id, member_id, loan_date, due_date, return_date) VALUES
     (3, 4, CURDATE() - INTERVAL 30 DAY, CURDATE() - INTERVAL 16 DAY, CURDATE() - INTERVAL 18 DAY),
     -- returned late
     (5, 1, CURDATE() - INTERVAL 40 DAY, CURDATE() - INTERVAL 26 DAY, CURDATE() - INTERVAL 23 DAY),
-    -- older returned loans, so the statistics have some history
+    -- older returned loans, so the loan history is not empty
     (1, 3, CURDATE() - INTERVAL 70 DAY, CURDATE() - INTERVAL 56 DAY, CURDATE() - INTERVAL 58 DAY),
     (1, 4, CURDATE() - INTERVAL 50 DAY, CURDATE() - INTERVAL 36 DAY, CURDATE() - INTERVAL 37 DAY),
     (2, 1, CURDATE() - INTERVAL 60 DAY, CURDATE() - INTERVAL 46 DAY, CURDATE() - INTERVAL 47 DAY),
